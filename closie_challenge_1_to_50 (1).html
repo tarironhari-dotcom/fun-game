@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Closie Challenge</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; padding:22px; font-family:Arial,sans-serif; color:#f5f7ff; background:radial-gradient(circle at top,#183b78 0,#08152f 48%,#030712 100%); }
+.game { width:min(100%,540px); padding:28px 22px; text-align:center; border:1px solid #3c6db4; border-radius:25px; background:rgba(8,20,43,.95); box-shadow:0 18px 55px #0008; }
+.tag { color:#91bdff; letter-spacing:3px; font-size:12px; font-weight:bold; }
+h1 { margin:12px 0 8px; font-size:clamp(27px,7vw,38px); }
+.intro { color:#c4d4ef; line-height:1.5; margin:0 auto 22px; }
+.number { margin:18px auto; width:112px; height:112px; display:grid; place-items:center; border-radius:24px; border:2px solid #76aaff; background:linear-gradient(145deg,#1e56a5,#10254b); font-size:48px; font-weight:800; }
+.grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:20px 0; }
+button { border:1px solid #4678bb; border-radius:12px; padding:12px 7px; background:#10264a; color:#eaf2ff; font-size:16px; font-weight:bold; cursor:pointer; touch-action:manipulation; }
+button:hover,button:focus-visible { background:#245da8; outline:2px solid #9ac4ff; }
+button.selected { background:#3679d2; border-color:#b5d4ff; }
+.question { display:none; text-align:left; padding:18px; margin:18px 0; border-radius:16px; background:#10264a; border:1px solid #4678bb; line-height:1.5; }
+.question.show { display:block; }
+.question small { display:block; color:#9fc4ff; font-weight:bold; margin-bottom:8px; }
+.actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.actions button { flex:1; min-width:130px; }
+.note { color:#91a9cc; font-size:12px; margin:20px 0 0; }
+</style>
+</head>
+<body>
+<main class="game">
+<div class="tag">A FRIENDSHIP GAME</div>
+<h1>THE CLOSIE CHALLENGE 😂💙</h1>
+<p class="intro">Pick a number from 1 to 50. Answer honestly, have fun, and take turns choosing!</p>
+<div class="number" id="chosen">?</div>
+<div class="grid" id="numbers" aria-label="Choose a question number"></div>
+<section class="question" id="question" aria-live="polite"><small id="questionLabel">QUESTION</small><div id="questionText"></div></section>
+<div class="actions"><button id="random">🎲 Random number</button><button id="reset">↻ Start again</button></div>
+<p class="note">No pressure, no judging — just good vibes. 💙</p>
+</main>
+<script>
+const questions = [
+  "What's your first impression of me?",
+  "What's my funniest habit?",
+  "What's one thing you admire about me?",
+  "What's your biggest fear?",
+  "Have you ever misunderstood me?",
+  "What's your most embarrassing moment?",
+  "What makes you instantly happy?",
+  "What's one thing you would change about yourself?",
+  "What's your favourite memory with me?",
+  "Who knows you best?",
+  "What's something you rarely tell people?",
+  "What's your biggest pet peeve?",
+  "Describe me in three words.",
+  "What's one thing you wish people understood about you?",
+  "What's your ideal day?",
+  "What's the weirdest thing you've done?",
+  "What's one thing you trust me with?",
+  "What makes someone a real friend?",
+  "What's a question you've wanted to ask me?",
+  "Give me a nickname and explain why.",
+  "What's something that always makes you laugh?",
+  "What's your favourite song at the moment?",
+  "If you could travel anywhere, where would you go?",
+  "What's one talent you wish you had?",
+  "What's the best advice anyone has given you?",
+  "What's something you're proud of?",
+  "What's your biggest pet peeve in a conversation?",
+  "Would you rather have a quiet night in or an adventurous day out?",
+  "What is one thing on your bucket list?",
+  "What's a small thing that can make your day better?",
+  "What is your favourite childhood memory?",
+  "What's something you could talk about for hours?",
+  "What's one thing you find difficult to admit?",
+  "If you could relive one day, which would it be?",
+  "What's the funniest thing we've ever talked about?",
+  "What do you value most in a friendship?",
+  "What's one thing you want to learn?",
+  "What is your comfort movie or series?",
+  "What's a habit you want to build?",
+  "What makes you lose trust in someone?",
+  "What's one thing you think we have in common?",
+  "What's something you wish we did more often?",
+  "If you had a free day with no plans, what would you do?",
+  "What's the nicest thing someone has done for you?",
+  "What is one thing that instantly annoys you?",
+  "What's a random fact about you that I might not know?",
+  "What's one goal you hope to achieve this year?",
+  "What do you think makes our friendship different?",
+  "What question would you like me to answer honestly?",
+  "Describe our friendship using a movie title."
+];
+const numberBox=document.getElementById("chosen"), questionBox=document.getElementById("question");
+const questionText=document.getElementById("questionText"), questionLabel=document.getElementById("questionLabel");
+const grid=document.getElementById("numbers"); let current=null;
+function choose(n) {
+ current=n; numberBox.textContent=n; questionLabel.textContent="QUESTION "+n;
+ questionText.textContent=questions[n-1]; questionBox.classList.add("show");
+ [...grid.children].forEach((b,i)=>b.classList.toggle("selected",i===n-1));
+}
+questions.forEach((_,i)=>{const b=document.createElement("button"); b.textContent=i+1; b.addEventListener("click",()=>choose(i+1)); grid.appendChild(b);});
+document.getElementById("random").addEventListener("click",()=>{let n=Math.floor(Math.random()*50)+1; if(n===current)n=(n%50)+1; choose(n);});
+document.getElementById("reset").addEventListener("click",()=>{current=null; numberBox.textContent="?"; questionBox.classList.remove("show"); [...grid.children].forEach(b=>b.classList.remove("selected"));});
+</script>
+</body>
+</html>
